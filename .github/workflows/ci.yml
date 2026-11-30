@@ -30,12 +30,10 @@ on:
 #     whole release job at checkout. Everything now runs on GITHUB_TOKEN with the
 #     repo permissions granted by the top-level `permissions:` block (`contents:
 #     write`, `packages: write`) — nothing to create, store, or rotate.
-#   - Packages are REPO-level, not org-level. The image is ghcr.io/<owner>/<repo> and
-#     the Helm chart is ghcr.io/<owner>/<repo>/charts/<chart> (it used to be the
-#     org-level ghcr.io/<owner>/charts). The `org.opencontainers.image.source` label
-#     on the image, and the `sources:` entry in Chart.yaml for the chart, link each
-#     package to this repository; a linked package inherits the repo's access, which
-#     is what lets GITHUB_TOKEN push to it with `packages: write`.
+#   - Packages are REPO-level, not org-level. The image is ghcr.io/<owner>/<repo>. The
+#     `org.opencontainers.image.source` label on the image links the package to this
+#     repository; a linked package inherits the repo's access, which is what lets
+#     GITHUB_TOKEN push to it with `packages: write`.
 #
 # ── Variable resolution ────────────────────────────────────────────────────────
 #
@@ -112,6 +110,9 @@ jobs:
       - name: Vet
         run: cd backend && go vet ./...
 
+      - name: Test
+        run: cd backend && go test ./...
+
   # ── Next.js frontend ────────────────────────────────────────────────────────
   frontend:
     name: Frontend (Node.js)
@@ -134,6 +135,9 @@ jobs:
       - name: Type check
         run: cd frontend && npx tsc --noEmit
 
+      - name: Test
+        run: cd frontend && npm test
+
   # ── wxops CLI cross-platform build ──────────────────────────────────────────
   cli:
     name: CLI (wxops)
@@ -151,6 +155,9 @@ jobs:
 
       - name: Vet
         run: cd cli && go vet ./...
+
+      - name: Test
+        run: cd cli && go test ./...
 
       - name: Cross-compile (tag pushes only)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -229,47 +236,6 @@ jobs:
             org.opencontainers.image.licenses=Apache-2.0
           cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:cache
           cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:cache,mode=max
-
-      # ── Package and publish the Helm chart ────────────────────────────────────
-      # charts/Chart.yaml and charts/values.yaml keep a stable placeholder
-      # version in the repo — same reasoning as APP_VERSION / package.json
-      # above: bumping the checked-in file on every release just to invalidate
-      # it again next time isn't worth a commit. Patched here, in the working
-      # tree only, right before packaging; never committed back. The published
-      # .tgz carries the real version — that's the artifact that matters.
-      #
-      # `portal.image.tag` is set explicitly rather than left to inherit
-      # .Chart.AppVersion: verified directly that doesn't work here, since
-      # that expression lives inside the `common` dependency's own templates,
-      # where .Chart resolves to common's Chart.yaml (no appVersion), never
-      # this chart's.
-      - uses: azure/setup-helm@v4
-
-      - name: Bump chart version and appVersion to match the release tag
-        run: |
-          sed -i \
-            -e "s/^version: .*/version: ${{ env.APP_VERSION }}/" \
-            -e "s/^appVersion: .*/appVersion: \"${{ env.APP_VERSION }}\"/" \
-            charts/Chart.yaml
-          sed -i \
-            "s/^\(\s*tag:\s*\).*/\1\"${{ env.APP_VERSION }}\"/" \
-            charts/values.yaml
-
-      - name: Log in to ${{ env.REGISTRY }} (Helm OCI)
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ${{ env.REGISTRY }} --username ${{ github.actor }} --password-stdin
-
-      - name: Package chart
-        run: |
-          helm dependency build charts/
-          helm package charts/ --destination /tmp/helm-dist
-
-      # Pushed UNDER the repo's own path (ghcr.io/<owner>/<repo>/charts/<chart>), next
-      # to the image, not into an org-level `<owner>/charts` namespace. Helm records
-      # Chart.yaml's first `sources:` entry (this repo) as the OCI source annotation,
-      # which is what links the chart package to the repository the same way the
-      # `source` label does for the image.
-      - name: Push chart
-        run: helm push /tmp/helm-dist/wxops-portal-${{ env.APP_VERSION }}.tgz oci://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/charts
 
       # --- Update changelog ---------------------------------
       # cliff.toml already points at the public GitHub repo (its `$REPO` postprocessor),

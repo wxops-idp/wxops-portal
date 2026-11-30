@@ -552,13 +552,34 @@ func (h *CatalogHandler) UpdateEntity(c *gin.Context) {
 		return
 	}
 
+	// Update never creates: with no existing entity there is no owner to check
+	// against, so a lookup failure must refuse the request. New entities go
+	// through CreateEntity.
+	existing, err := h.store.Get(c.Request.Context(), kind, name)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": fmt.Sprintf("%s/%s not found", kind, name)})
+		return
+	}
+
 	// Permission: check against the EXISTING entity's owner (not the submitted one,
 	// to prevent ownership hijack by changing spec.owner in the request body).
-	existing, _ := h.store.Get(c.Request.Context(), kind, name)
-	if existing != nil {
-		if err := requireOwnership(c, existing.Spec.Owner); err != nil {
+	if err := requireOwnership(c, existing.Spec.Owner); err != nil {
+		return
+	}
+
+	// The submitted owner decides which team directory is written, so moving an
+	// entity also requires membership of the destination team.
+	if !strings.EqualFold(auth.OwnerTeam(entity.Spec.Owner), auth.OwnerTeam(existing.Spec.Owner)) {
+		if err := requireOwnership(c, entity.Spec.Owner); err != nil {
 			return
 		}
+	}
+
+	// Lifecycle is never edited directly, by anyone: it follows from the promote
+	// and deprecate flows, which carry their own role checks.
+	if entity.Spec.Lifecycle != existing.Spec.Lifecycle {
+		c.JSON(http.StatusForbidden, gin.H{"error": "lifecycle cannot be edited directly — use the promotion or deprecation flow"})
+		return
 	}
 
 	entityYAML, err := yaml.Marshal(&entity)

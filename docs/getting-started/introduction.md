@@ -277,7 +277,7 @@ Developer                Portal                Gitea              Cluster
 | Document | Description |
 |----------|-------------|
 | [architecture.md](../concepts/architecture.md) | Auth model, hub-spoke topology, Pinniped integration |
-| [deployment.md](./deployment.md) | Helm chart, container builds, production deployment |
+| [deployment.md](./deployment.md) | Container builds, production deployment |
 | [container.md](../platform/container.md) | Docker build, multi-stage image |
 | [environment-variables.md](./environment-variables.md) | All backend config vars |
 | [local-development.md](../development/local-development.md) | Dev setup, local catalog, scaffold testing |

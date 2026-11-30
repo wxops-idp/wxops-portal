@@ -1,12 +1,23 @@
 # W'xOps Portal
 
+> [!IMPORTANT]
+> **This project is no longer maintained, and this repository is archived.** There will be no new
+> features, bug fixes, security patches or dependency updates, and issues and pull requests are not
+> accepted.
+>
+> W'xOps continues as an **Internal Developer Platform**, focused on managing Identity, Persona,
+> Network and Application inside Kubernetes through GitOps. There is no replacement portal.
+>
+> The code stays available under [Apache-2.0](LICENSE) to read, learn from or fork. If you run it,
+> read [Before you run it](#before-you-run-it) first.
+
 An Internal Developer Portal for Kubernetes-native platform teams: one login for every cluster, a
 golden path from a form to a running service, and a safe place to debug — with Git as the only way
 anything changes.
 
 **Built for:** Kubernetes · Gitea · Pinniped · ArgoCD · Crossplane · Vault
 
-## Why W'xOps IDP
+## Why W'xOps Portal
 
 - **Read-only by design.** The portal never writes to a Kubernetes API, and its Vault client can only
   create or update a secret — there is no code path that reads or deletes one.
@@ -62,6 +73,30 @@ out.
 These are properties of the code, not policy — see [Security assurance](docs/security/security-assurance.md)
 for the evidence and how to check each claim yourself.
 
+## Before you run it
+
+**Use v0.5.3, the final release.** v0.2.0 to v0.5.2 have access-control gaps in catalog
+entity editing and secret writing.
+
+Known limitations that will stay:
+
+- **Registering or importing an entity lets a team member pick any lifecycle**, including
+  `production`. Only editing an existing entity is locked. Review catalog pull requests with that in
+  mind.
+- **Any member of a team can write that team's secrets in every environment**, production included.
+- **Platform-wide access needs a group named exactly `platform-team`** in the user's token. The
+  `org:platform-team` form is only recognised when listing cluster namespaces.
+- **Tests are partial.** They cover parsing, validation, manifest and link generation, and the checks
+  on entity editing and secret paths. They do not cover end-to-end flows, the UI, or most access
+  control, including promotion, deletion and the session check.
+- **The `wxops` CLI needs a running portal**; it reads the catalog and promotion status from its API.
+- **Dependencies are frozen** (the build uses Go 1.23 and Node 22). Audit them before deploying.
+- **`make up`, `make down` and `make build` no longer work**, because the Docker Compose file was
+  removed.
+
+Do not rely on the portal alone to protect production: enforce promotion with branch protection and
+required reviews on `gitops-infra`, and limit what the portal's tokens can do in Gitea and Vault.
+
 ## Quick start
 
 Run the portal locally against the bundled example catalog, with no identity provider:
@@ -76,15 +111,15 @@ make dev-backend     # Go API on :8080, serving the example catalog
 make dev-frontend    # Next.js on http://127.0.0.1:3000
 ```
 
-The full setup — Docker Compose, static cluster config, a real Gitea catalog — is in
+The full setup — Dex, static cluster config, a real Gitea catalog — is in
 [Local development](docs/development/local-development.md).
 
 ## Deploy
 
-The portal runs as a single image, installed with the Helm chart in [`charts/`](charts/README.md).
-See the [Deployment guide](docs/getting-started/deployment.md) for the Pinniped, OIDC and RBAC
-prerequisites and the [Environment variables](docs/getting-started/environment-variables.md)
-reference.
+The portal runs as a single image. Its Helm chart is not part of this repository; it is maintained
+with the W'xOps IDP Helm charts. See the [Deployment guide](docs/getting-started/deployment.md) for
+the Pinniped, OIDC and RBAC prerequisites and the
+[Environment variables](docs/getting-started/environment-variables.md) reference.
 
 ## Documentation
 
@@ -96,13 +131,12 @@ Everything lives under [`docs/`](docs/README.md) — start with its index. Commo
 | Concepts | [Architecture](docs/concepts/architecture.md) · [Platform engineering rationale](docs/concepts/platform-engineering-rationale.md) |
 | Using the portal | [Catalog guide](docs/catalog/catalog-user-guide.md) · [Golden-path flow](docs/scaffolding/golden-path-git-flow.md) · [Darlane](docs/darlane/darlane.md) · [CLI](docs/cli/cli.md) · [API reference](docs/api/api-reference.md) |
 | Security | [Security assurance](docs/security/security-assurance.md) · [Permissions](docs/security/permissions.md) |
-| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) · [Local development](docs/development/local-development.md) · [Codebase overview](docs/development/codebase-overview.md) · [Release workflow](docs/development/release-workflow.md) |
-| Direction | [ROADMAP.md](ROADMAP.md) — planned work and architecture decisions |
+| Working with the code | [Local development](docs/development/local-development.md) · [Codebase overview](docs/development/codebase-overview.md) · [Release workflow](docs/development/release-workflow.md) |
+| History | [ROADMAP.md](ROADMAP.md) — what shipped and the architecture decisions. Planned items will not be built. |
 
 ## Project
 
-APIs and generated manifests can change between minor releases — the [changelog](CHANGELOG.md) and release notes call those out.
+The [changelog](CHANGELOG.md) and release notes record what each version shipped. Security reports are
+no longer handled — see [SECURITY.md](SECURITY.md).
 
-Report a security issue through [SECURITY.md](SECURITY.md), not a public issue.
-
-Licensed under [Apache-2.0](LICENSE); please read the [Code of Conduct](CODE_OF_CONDUCT.md).
+Licensed under [Apache-2.0](LICENSE).
