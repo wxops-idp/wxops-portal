@@ -112,6 +112,9 @@ jobs:
       - name: Vet
         run: cd backend && go vet ./...
 
+      - name: Test
+        run: cd backend && go test ./...
+
   # ── Next.js frontend ────────────────────────────────────────────────────────
   frontend:
     name: Frontend (Node.js)
@@ -134,6 +137,9 @@ jobs:
       - name: Type check
         run: cd frontend && npx tsc --noEmit
 
+      - name: Test
+        run: cd frontend && npm test
+
   # ── wxops CLI cross-platform build ──────────────────────────────────────────
   cli:
     name: CLI (wxops)
@@ -151,6 +157,9 @@ jobs:
 
       - name: Vet
         run: cd cli && go vet ./...
+
+      - name: Test
+        run: cd cli && go test ./...
 
       - name: Cross-compile (tag pushes only)
         if: startsWith(github.ref, 'refs/tags/v')
