@@ -93,8 +93,6 @@ Known limitations that will stay:
 - **Dependencies are frozen** (the build uses Go 1.23 and Node 22). Audit them before deploying.
 - **`make up`, `make down` and `make build` no longer work**, because the Docker Compose file was
   removed.
-- **Rebuilding the Helm chart from source** needs the `common` chart from an external repository (see
-  [`charts/`](charts/README.md)), which may not stay online.
 
 Do not rely on the portal alone to protect production: enforce promotion with branch protection and
 required reviews on `gitops-infra`, and limit what the portal's tokens can do in Gitea and Vault.
@@ -118,10 +116,10 @@ The full setup — Dex, static cluster config, a real Gitea catalog — is in
 
 ## Deploy
 
-The portal runs as a single image, installed with the Helm chart in [`charts/`](charts/README.md).
-See the [Deployment guide](docs/getting-started/deployment.md) for the Pinniped, OIDC and RBAC
-prerequisites and the [Environment variables](docs/getting-started/environment-variables.md)
-reference.
+The portal runs as a single image. Its Helm chart is not part of this repository; it is maintained
+with the W'xOps IDP Helm charts. See the [Deployment guide](docs/getting-started/deployment.md) for
+the Pinniped, OIDC and RBAC prerequisites and the
+[Environment variables](docs/getting-started/environment-variables.md) reference.
 
 ## Documentation
 

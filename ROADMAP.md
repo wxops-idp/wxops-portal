@@ -487,6 +487,7 @@ Closes the project. No new features. Details in [the release note](release-notes
 | Tests | Backend, CLI and frontend tests added, and run in CI. Coverage is partial. |
 | RFC and ADR process | [`docs/rfc/`](docs/rfc/) and [`docs/adr/`](docs/adr/), with issue templates |
 | End of maintenance | Notices in README, SECURITY and CONTRIBUTING. Docker Compose file removed. |
+| Helm chart moved out | `charts/` is removed and releases no longer publish a chart; it is maintained with the W'xOps IDP Helm charts. |
 
 ---
 
