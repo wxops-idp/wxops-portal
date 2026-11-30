@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -36,6 +37,10 @@ type ScaffoldHandler struct {
 }
 
 const templateCacheTTL = 5 * time.Minute
+
+// secretPathSegment matches one team or repository name as Gitea allows them.
+// It excludes "/" and a leading ".", so a value cannot climb out of its Vault path.
+var secretPathSegment = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9._-]*$`)
 
 // PortalLabelName is the Gitea label attached to every PR the portal creates.
 // The activity endpoint filters by this label so it only returns portal PRs,
@@ -650,6 +655,22 @@ func (h *ScaffoldHandler) UpdateSecrets(c *gin.Context) {
 		return
 	}
 
+	// team, appName and targetEnv become the Vault path, so validate all three
+	// before anything is looked up or written.
+	if !secretPathSegment.MatchString(req.Team) || !secretPathSegment.MatchString(req.AppName) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "team and appName must be plain names"})
+		return
+	}
+	targetEnv := req.TargetEnv
+	switch targetEnv {
+	case "":
+		targetEnv = "dev"
+	case "dev", "staging", "production":
+	default:
+		c.JSON(http.StatusBadRequest, gin.H{"error": "targetEnv must be dev, staging, or production"})
+		return
+	}
+
 	if len(req.EnvVars) == 0 {
 		c.JSON(http.StatusOK, gin.H{"written": 0})
 		return
@@ -688,10 +709,6 @@ func (h *ScaffoldHandler) UpdateSecrets(c *gin.Context) {
 		return
 	}
 
-	targetEnv := req.TargetEnv
-	if targetEnv == "" {
-		targetEnv = "dev"
-	}
 	vaultPath := fmt.Sprintf("%s/%s/%s/env", req.Team, req.AppName, targetEnv)
 	if err := h.vaultClient.WriteSecret(c.Request.Context(), vaultPath, secretData); err != nil {
 		c.JSON(http.StatusBadGateway, gin.H{"error": fmt.Sprintf("vault write: %s", err)})
