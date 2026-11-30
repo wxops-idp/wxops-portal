@@ -1,5 +1,9 @@
 # Contributing to W'xOps Portal
 
+> [!IMPORTANT]
+> **This project is archived and no longer maintained.** Issues and pull requests are not accepted.
+> You are welcome to fork it; this guide still describes how the code is built and tested.
+
 Thanks for being here. This project is small and actively maintained by one
 person, so a good issue is as welcome as a good pull request — and a question
 that exposes confusing documentation is genuinely useful work.

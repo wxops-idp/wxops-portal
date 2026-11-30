@@ -1,7 +1,10 @@
 # WxOps Portal — Roadmap
 
-> Living document. Updated as features ship.
-> Last updated: 2026-08-21
+> **Closed.** v0.5.3 is the final release and the repository is archived. There is no v0.6.0, and
+> nothing listed below as pending, backlog or proposed will be built here. W'xOps continues as an
+> Internal Developer Platform focused on Identity, Persona, Network and Application inside
+> Kubernetes through GitOps.
+> Last updated: 2026-11-30
 
 ---
 
@@ -424,10 +427,10 @@ wired).
 
 ---
 
-## Landed — v0.5.1: Observability Completion
+## Shipped — v0.5.1: Observability Completion
 
-> **Status:** Portal-side code-complete and merged to `main`. Not yet cut as a tagged release — and
-> this repo can't confirm the other three repos' status on its own, since each ships independently.
+> **Status:** Portal side released as v0.5.1. This repo can't confirm the other three repos' status on
+> its own, since each ships independently.
 
 v0.5.0 delivered the *context* layer — status, deep links, alerts. This closed the remaining gap: the
 platform used to emit no application metrics, so latency, error rate and saturation were
@@ -463,79 +466,52 @@ decision, not on engineering time, so they were pulled rather than rushed:
 
 ---
 
-## Planned — v0.6.0: Refactor, Modularization & OSS Readiness
+## Shipped — v0.5.2: Public Repository & Release Pipeline
 
-**No new features.** This release makes the codebase something a stranger can
-read, contribute to, and trust — the prerequisite for opening the repos rather
-than a detour from it. Full plans:
-[refactor-and-hardening.md](docs/development/refactor-and-hardening.md) (the
-engineering gate) and
-[open-source-readiness.md](docs/development/open-source-readiness.md) (the
-launch checklist).
+The first release published from GitHub.
 
-### Measured baseline (2026-08-11)
-
-| Signal | State | Target |
-|---|---|---|
-| Tests | 25 passing, in 3 backend packages (`internal/observability`, `internal/alertmanager`, `internal/auth`) — added in v0.5.0 | Pure helpers + auth/RBAC + scaffold generation covered; CI-enforced |
-| Frontend tests | 0 | At least the BFF proxy shape and status mapping |
-| CLI tests | 0 | Namespace/deployment derivation covered |
-| Backend god-file | `handlers/catalog.go` 2,764 lines spanning 6 concerns | No file a reviewer opens first is >500 lines |
-| Frontend god-file | `promotion-panel.tsx` 2,708 lines | Split by step/concern |
-| CLI god-file | `internal/commands/darlane.go` 1,272 lines | Split; kill the `platform-team` namespace divergence with `debug.go` |
-| Core god-file | `kcl/tenant-app/main.k` 1,002 lines, Darlane logic woven through ~20 fields | Extract Darlane; add render-golden snapshots |
-| Error handling | ~200 inline `c.JSON(…, gin.H{"error": …})`, no shared helper, no error codes | One helper, typed codes |
-| Logging | 32 unstructured `log.Printf`, no request ID | Structured `slog` — also unblocks the audit story |
-| BFF duplication | 20+ `route.ts` files re-implementing identical cookie forwarding | One shared proxy helper |
-
-### Scope
-
-| Workstream | Description |
-|---|---|
-| Modularization | Split the four god-files by concern. This is the single biggest readability win and the thing a first-time reader hits immediately. |
-| Test foundation | Tests are the *permission slip* for outside contributions — without them, merging a stranger's PR is unsafe at any review depth. Start with pure helpers, auth/RBAC decisions, and scaffold manifest generation. |
-| Shared error + logging | One error helper with codes; `log.Printf` → structured `slog`. |
-| BFF proxy helper | Collapse the duplicated Route Handler boilerplate into one utility. |
-| CLI namespace bug | `debug.go` maps `platform-team` → ns `platform`; `darlane.go` omits it, producing the wrong namespace. A real behaviour bug that will bite a first adopter. |
-| Core render-golden snapshots | `validate`/`render`/`lint`/`kcl-check` exist but nothing guards a refactor against silent manifest drift. |
-| OSS hygiene | `LICENSE` (Apache-2.0), `README` (user-facing, not the vision doc), `CONTRIBUTING`, `SECURITY`, `CODE_OF_CONDUCT`, issue templates — none exist in either repo today. |
-| Scrub | ~186 internal hostname occurrences across both repos; full-history secret scan (`gitleaks`/`trufflehog`) before anything is published. |
-| 10-minute demo | `make demo` against the existing `DEV_BYPASS_AUTH` + `CATALOG_LOCAL_DIR` affordances, with Darlane as the payoff. The single highest-leverage adoption artifact. |
-| Release + versioning | Tag `v0.6.0` as the first public-ready cut; confirm the release workflow produces clean artifacts from a public repo. |
-
-> **Why this is the last release before opening the repos:** v0.5.0 proved the
-> architecture works end-to-end and v0.5.1 completes the observability story, so
-> the code being published describes a finished capability rather than a partial
-> one. Everything after this is driven by what real adopters ask for.
+- GitHub Actions release workflow publishing the container image, Helm chart and CLI binaries
+- Changelog split: v0.1.0–v0.5.1 frozen in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md)
+- [Codebase overview](docs/development/codebase-overview.md) and
+  [ecosystem tool strategy](docs/platform/ecosystem-tool-strategy.md) documents
 
 ---
 
-## Beyond v0.6.0 — driven by adoption, not by a date
+## Shipped — v0.5.3: Final Release
 
-No further versions are planned. Once the repos are public, what ships next is
-decided by what real adopters ask for rather than by a roadmap written before
-anyone was using it.
+Closes the project. No new features. Details in [the release note](release-notes/v0.5.3.md).
 
-The directions already scoped, in rough order of how often they come up:
-
-| Direction | What it covers |
+| Change | Description |
 |---|---|
-| **Security & compliance** | Audit trail (who promoted what, with approval chain), SBOM + CVE panel with fix-issue creation, policy coverage reporting. Specs in [`RFC-010`](docs/rfc/RFC-010-enterprise-audit-trail.md) and [`RFC-012`](docs/rfc/RFC-012-supply-chain-security-cve-cost.md). |
-| **SRE & incident response** | Signal correlation across logs, metrics, traces and events in one window; validated-fix workflow in an isolated Darlane twin. Design in [`RFC-009`](docs/rfc/RFC-009-self-service-operations-portal-response.md). |
-| **Intelligence layer** | Guardian scanning and audit around agent-driven sessions — the open wedge is the execution platform, the enterprise line is the AI review. See [open-source-readiness.md](docs/development/open-source-readiness.md) §A. |
-| **Developer experience** | CVE routing, test visibility, productivity signals, dependency comparison. Specs in [`RFC-011`](docs/rfc/RFC-011-governance-scorecards-team-health.md), [`RFC-012`](docs/rfc/RFC-012-supply-chain-security-cve-cost.md), and [`RFC-013`](docs/rfc/RFC-013-dependency-comparison-test-visibility.md). |
-| **Cross-tenant visibility** | "Consumed by" on API entities, "Used by" on Resources, blast-radius before deprecating a shared API. Catalog work — independent of everything above. Specs in [`RFC-011`](docs/rfc/RFC-011-governance-scorecards-team-health.md), which supersedes the detail formerly duplicated below. |
-| **Multi-cluster** | Per-cluster ArgoCD status and per-cluster observability endpoints in the registry Secret schema. **Blocked on two prerequisites:** the collector's hardcoded `cluster` label must be parameterized before log links can be scoped per cluster, and headless M2M credentials are an open design ([multi-cluster-authentication.md](docs/platform/multi-cluster-authentication.md), sequenced in [`RFC-004`](docs/rfc/RFC-004-multi-cluster-sequencing.md)). |
-| **Fleet sync-back & flexible delivery** | Propagating template improvements (security patches, CI fixes, new platform tooling) into already-scaffolded services without clobbering team-owned code, plus per-service delivery topology (full 3-env vs. shorter paths) without losing governance guarantees. Real, multi-piece effort — lock file, file-mutability classification, and a diff-and-PR bot are each separate decisions, not one feature. Specs in [`RFC-007`](docs/rfc/RFC-007-golden-path-template-sync.md) (sync-back) and [`RFC-014`](docs/rfc/RFC-014-configurable-delivery-topology.md) (delivery topology). |
+| Access-control fixes | Editing a catalog entity can no longer create one, move it to a team the user is not in, or change its lifecycle. The secrets endpoint validates every part of the Vault path. |
+| Tests | Backend, CLI and frontend tests added, and run in CI. Coverage is partial. |
+| RFC and ADR process | [`docs/rfc/`](docs/rfc/) and [`docs/adr/`](docs/adr/), with issue templates |
+| End of maintenance | Notices in README, SECURITY and CONTRIBUTING. Docker Compose file removed. |
 
-See [docs/scaffolding/cross-environment-promotion.md](docs/scaffolding/cross-environment-promotion.md)
-for the promotion model these build on.
+---
+
+## Not done — v0.6.0 will not be released
+
+v0.6.0 was planned as a refactor and open-source readiness release. These items were still open when
+the project ended:
+
+- Splitting the large files (`handlers/catalog.go`, `promotion-panel.tsx`, `commands/darlane.go`)
+- A shared error helper with codes, and structured logging in place of `log.Printf`
+- A shared proxy helper for the frontend's route handlers
+- A one-command demo
+- Test coverage of end-to-end flows, the UI and most access control
+
+The original plans are kept in
+[refactor-and-hardening.md](docs/development/refactor-and-hardening.md) and
+[open-source-readiness.md](docs/development/open-source-readiness.md). The directions once scoped
+for later (audit trail, incident response, scorecards, supply-chain security, multi-cluster, template
+sync-back) are described in the [RFCs](#rfc-index).
 
 ---
 
 ## Backlog — Enterprise & Intelligence
 
-Not scheduled. Prioritized by real usage feedback.
+Will not be built. Kept as a record of what was considered.
 
 > **Dev-ready specs:** the items in this section are turned into a phased, code-grounded
 > development plan (Phases 1–4, backend package/route surface, XDarlane XRD, Guardian)
@@ -543,8 +519,7 @@ Not scheduled. Prioritized by real usage feedback.
 > [`RFC-011`](docs/rfc/RFC-011-governance-scorecards-team-health.md) (governance/scorecards),
 > [`RFC-012`](docs/rfc/RFC-012-supply-chain-security-cve-cost.md) (security/cost), and
 > [`RFC-006`](docs/rfc/RFC-006-darlane-next.md) (`XDarlane`/Guardian sequencing). Those
-> phases are deliberately unversioned — they begin after v0.6.0 and are gated on
-> adoption, not on a date.
+> phases were deliberately unversioned and gated on adoption; none of them was started.
 >
 > **Intelligence vision:** how system intelligence combines with Darlane for
 > diagnose-and-validate incident response (on-call triage, hotfix, deep analysis) is in
@@ -695,6 +670,10 @@ their record. A decision that resolves an RFC also moves that RFC's row in the [
 ---
 
 ## RFC index
+
+> No RFC here will be implemented. Their statuses stay `proposed`, since a status changes only
+> through an ADR and none was written. Mentions of v0.6.0 in the RFCs and other documents refer to
+> the release that never happened.
 
 RFCs live in [`docs/rfc/`](docs/rfc/), one file per proposal. **This table is where their status is
 checked.** An RFC stays `proposed` until the project decides it; the decision is recorded as an ADR

@@ -1,24 +1,17 @@
 # Local Development
 
-## Docker Compose (quickest)
+## Without an identity provider (quickest)
 
-Starts Dex (upstream IDP) and the combined portal image together. Requires Docker.
-
-```bash
-cp backend/.env.example backend/.env
-# Edit backend/.env — at minimum set:
-#   OIDC_ISSUER_URL, SESSION_SECRET, OIDC_CLIENT_SECRET
-
-make up
-# portal: http://localhost
-# dex:    http://localhost:5556
-```
-
-To test the catalog without a live Gitea connection, add to `backend/.env`:
+Runs the portal against the bundled example catalog, with OIDC skipped. Add to `backend/.env`
+(copied from `backend/.env.example`):
 
 ```bash
+DEV_BYPASS_AUTH=true                        # local development only
+SESSION_SECRET=<openssl rand -hex 32>
 CATALOG_LOCAL_DIR=./internal/catalog/examples
 ```
+
+Then run `make dev-backend` and `make dev-frontend` in separate terminals.
 
 The examples directory (`backend/internal/catalog/examples/`) contains a complete multi-system catalog — payments, identity, platform, observability — with components, APIs, resources, groups, and example RFCs/ADRs under `docs/`.
 
@@ -26,12 +19,12 @@ The examples directory (`backend/internal/catalog/examples/`) contains a complet
 
 ## Manual Setup (three terminals)
 
-Use this when you want hot-reload for both frontend and backend independently.
+Use this to run the full login flow, with hot-reload for frontend and backend.
 
 ```bash
 # Terminal 1 — Dex (upstream OIDC identity provider)
 docker run -p 5556:5556 \
-  -v $PWD/dex-config.yaml:/etc/dex/config.yaml \
+  -v $PWD/deploy/dex-config.yaml:/etc/dex/config.yaml \
   ghcr.io/dexidp/dex:v2.44.0 dex serve /etc/dex/config.yaml
 
 # Terminal 2 — Go backend (reads backend/.env automatically)
@@ -64,8 +57,6 @@ See `backend/clusters.example.json` for the full field reference including both 
 ## Makefile Reference
 
 ```
-make up              docker compose up --build
-make down            docker compose down
 make dev-backend     go run ./cmd/main.go  (from backend/)
 make dev-frontend    npm run dev           (from frontend/)
 make backend-build   go build -o bin/server

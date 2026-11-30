@@ -1,5 +1,7 @@
 # Open-Source Readiness Checklist
 
+> **Closed.** The project ended at v0.5.3 and is archived; the open items here will not be done.
+>
 > **Status:** Plan — to execute *after* KubeCon / CNCF, informed by what you hear there.
 > **Model:** Open core. The open-source **portal + core** is the real project; the
 > enterprise layer lives *beside* it, private, added only when a real user asks.

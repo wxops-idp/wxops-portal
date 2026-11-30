@@ -7,7 +7,7 @@ Built on top of the [`common`](https://kubewekend.xeusnguyen.xyz/) library chart
 ## Install
 
 ```bash
-helm install wxops-portal oci://ghcr.io/wxops/wxops-portal/charts/wxops-portal --version 0.5.0 \
+helm install wxops-portal oci://ghcr.io/wxops/wxops-portal/charts/wxops-portal --version 0.5.3 \
   --namespace wxops-system --create-namespace \
   -f my-values.yaml
 ```

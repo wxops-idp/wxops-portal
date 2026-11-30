@@ -1,5 +1,9 @@
 # Security Policy
 
+> [!IMPORTANT]
+> **This project is archived and no longer maintained.** Security reports are not handled, no fixes
+> will be released, and the response targets below no longer apply. The policy is kept for reference.
+
 W'xOps Portal sits between developers and production clusters, so we take reports
 seriously and try to make reporting worth your time.
 

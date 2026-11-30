@@ -99,7 +99,7 @@ Move nginx to port 8080. Then supervisord, nginx, Go backend, and Next.js can al
 2. `user=node` in `[supervisord]` block of `deploy/supervisord.conf`
 3. `user=node` on `[program:nginx]`
 4. `EXPOSE 80` → `EXPOSE 8080` in `Dockerfile`
-5. Update port mapping in `docker-compose.yml` and Kubernetes Service
+5. Update the port mapping in the Kubernetes Service
 
 The Kubernetes Service maps the external port — nothing visible to users changes.
 
@@ -125,6 +125,6 @@ All three processes write to stdout with a distinguishable prefix so Docker's si
 
 ## Secret Injection
 
-The Go binary reads all configuration from `os.Getenv()`. In Docker Compose, use `env_file: ./backend/.env` — Docker Compose injects each line as a real process environment variable. In Kubernetes, use ESO (External Secrets Operator) to sync secrets from Vault into a K8s Secret, then reference with `envFrom: secretRef`.
+The Go binary reads all configuration from `os.Getenv()`. With `docker run`, use `--env-file ./backend/.env`, which injects each line as a real process environment variable. In Kubernetes, use ESO (External Secrets Operator) to sync secrets from Vault into a K8s Secret, then reference with `envFrom: secretRef`.
 
 Vault Agent file injection (`.env` file at `/vault/secrets/`) would require changing `godotenv.Load()` in `config.go` to accept an explicit path. ESO is preferred because it requires zero code changes and the K8s Secret cache survives a Vault outage.

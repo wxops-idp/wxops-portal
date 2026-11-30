@@ -1,6 +1,9 @@
 # Refactor & Hardening Release — Quality Substrate for What's Next
 
-> **Status:** Plan — **this is the v0.6.0 release**. A behavior-preserving
+> **Not going to be done.** The project ended at v0.5.3 and there is no v0.6.0. This plan is kept
+> as a record.
+>
+> **Status:** Plan — **this was to be the v0.6.0 release**. A behavior-preserving
 > quality pass, scoped *after* observability is complete (v0.5.1) and *before*
 > the repos are opened — so the code being published describes a finished
 > capability rather than a partial one.
