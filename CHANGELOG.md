@@ -14,7 +14,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ---
 
-## [0.5.3](https://github.com/wxops/wxops-portal/releases/tag/v0.5.3) — 2026-11-30
+## [0.5.3](https://github.com/wxops/wxops-portal/releases/tag/v0.5.3) — 2026-12-01
 
 ### Bug Fixes
 
@@ -36,6 +36,10 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 ### Refactoring
 
 - Add development plan (RFC), provide test-cases for both backend and frontend ([`5b36cb0`](https://github.com/wxops/wxops-portal/commit/5b36cb01c7de835ddfb103654b4080fd1da36dc9))
+
+### Ci
+
+- Remove the changelog regenerate and commit again source code to prevent error ([`87e2c24`](https://github.com/wxops/wxops-portal/commit/87e2c2401aea1dcd3e13c0267fb8c6114f476d89))
 
 ## [0.5.2](https://github.com/wxops/wxops-portal/releases/tag/v0.5.2) — 2026-09-24
 
