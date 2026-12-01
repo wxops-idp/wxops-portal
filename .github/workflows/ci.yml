@@ -26,8 +26,8 @@ on:
 #     IMAGE_NAME (`<owner>/<repo>`), and an owner-qualified REGISTRY (this project's
 #     Gitea convention is `ghcr.io/wxops`) would double it.
 #   - REPO_ACCESS_TOKEN is REMOVED. It was a hand-managed PAT whose only job was
-#     pushing the changelog commit to main, and a missing or expired one failed the
-#     whole release job at checkout. Everything now runs on GITHUB_TOKEN with the
+#     pushing a changelog commit to main (a step since removed), and a missing or
+#     expired one failed the whole release job at checkout. Everything now runs on GITHUB_TOKEN with the
 #     repo permissions granted by the top-level `permissions:` block (`contents:
 #     write`, `packages: write`) — nothing to create, store, or rotate.
 #   - Packages are REPO-level, not org-level. The image is ghcr.io/<owner>/<repo>. The
@@ -88,7 +88,7 @@ env:
   NPM_CACHE_PATH: ${{ vars.NPM_CACHE_PATH || 'frontend/package-lock.json' }}
 
 permissions:
-  contents: write   # changelog commit + release creation
+  contents: write   # release creation
   packages: write   # push the image to ghcr.io via GITHUB_TOKEN
 
 jobs:
@@ -182,7 +182,7 @@ jobs:
     steps:
       # No `token:` here on purpose — checkout defaults to this run's GITHUB_TOKEN,
       # which carries the `contents: write` granted at the top of this file. That is
-      # what the changelog push below uses, so there is no PAT/secret to manage.
+      # what creating the release uses, so there is no PAT/secret to manage.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # git-cliff needs full history to build the changelog
@@ -237,33 +237,14 @@ jobs:
           cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:cache
           cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:cache,mode=max
 
-      # --- Update changelog ---------------------------------
-      # cliff.toml already points at the public GitHub repo (its `$REPO` postprocessor),
-      # so the CHANGELOG.md and release notes generated here link to GitHub Releases and
-      # GitHub commits with no patching. It also holds the archive boundary: v0.1.0–v0.5.1
-      # live frozen in CHANGELOG-ARCHIVE.md and are never regenerated. If the repo is ever
-      # renamed or transferred, change the URL in cliff.toml — it is written there once.
+      # ── Release notes tooling ─────────────────────────────────────────────────
+      # CHANGELOG.md is NOT generated or committed here. It is updated locally
+      # (`make release`) and committed before tagging. git-cliff is installed only
+      # to render this tag's commit list into the release body below. Do not add a
+      # step that commits: `git-cliff --current` needs HEAD to stay on the tag, and
+      # fails with "No tag exists for the current commit" otherwise.
       - name: Install git-cliff
         run: pip install git-cliff --break-system-packages
-
-      - name: Regenerate CHANGELOG.md
-        run: git-cliff -o CHANGELOG.md
-
-      # Best-effort. GITHUB_TOKEN can push commits, but it cannot bypass a "require
-      # pull request before merging" rule on main — so on a protected main this push
-      # is refused. That must not sink the release (the CLI binaries and the GitHub
-      # Release are created AFTER this step), and nothing is lost: CHANGELOG.md is
-      # regenerated in full from git history on every release, so the next tag
-      # picks it up. The refusal shows as a warning annotation on the run.
-      - name: Commit and push updated files
-        run: |
-          git config user.name  "W'xOps Platform Bot"
-          git config user.email "wxopsbot@wxops.cloud"
-          git add CHANGELOG.md
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(release): update changelog for ${{ github.ref_name }}"
-            git push origin HEAD:main || echo "::warning title=Changelog not pushed::Could not push CHANGELOG.md to main (branch protection, or main moved on since the tag). The release itself is unaffected; the next release regenerates the changelog."
-          fi
 
       # ── Build CLI release binaries ───────────────────────────────────────────
       - uses: actions/setup-go@v5

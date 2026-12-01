@@ -122,24 +122,21 @@ git push <remote> && git push <remote> v0.3.0
 any docs you touched) and CI builds the release body from `release-notes/template.md` (see §5). To write
 a narrative for a release, create the file before confirming — `make release` then commits it too.
 
-**Direct tag push** (CI writes CHANGELOG.md back to main)
+**Protected `main`** — `make release` commits on the current branch, so its commit cannot be pushed
+straight to a `main` that requires pull requests. Update the changelog through a pull request, then
+tag the merged commit:
 
 ```bash
+git-cliff --tag v0.3.0 -o CHANGELOG.md   # on a branch; commit, open a PR, merge
+git switch main && git pull
 git tag -a v0.3.0 -m "Release v0.3.0"
 git push <remote> v0.3.0
 ```
 
+CI never generates or commits `CHANGELOG.md`: a tag pushed without updating it first leaves the file
+without that version. CI only renders the tag's commit list into the GitHub release body.
+
 Always push the tag **by name**, never `--tags` (see [below](#where-the-changelog-lives)).
-
-Both paths produce the same result. Use `make release` when working locally;
-use direct push in automated pipelines.
-
-CHANGELOG.md update timing:
-
-| Path | Updated by | When |
-|---|---|---|
-| `make release` | You, locally | Before the tag |
-| Direct tag push | CI bot | After the tag (commit to main) |
 
 ### Where the changelog lives
 
@@ -149,7 +146,7 @@ CHANGELOG.md update timing:
 | `CHANGELOG-ARCHIVE.md` | **v0.1.0 – v0.5.1** — frozen | Static; not regenerated |
 
 The archive boundary is set once, in `cliff.toml` (the `is matching` test at the top of the `body`
-template), so `make changelog`, `make release`, and both CI release jobs all honour it without a commit
+template), so `make changelog`, `make release`, and the CI release job all honour it without a commit
 range on each command line. The repository URL is likewise written once, as the `$REPO` postprocessor
 in the same file. It is done in the template rather than with `skip_tags` because `skip_tags` makes
 `git cliff --bumped-version` return nothing while the newest tag is a skipped one, which would break
