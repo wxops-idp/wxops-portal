@@ -42,7 +42,7 @@ env:
   NPM_CACHE_PATH: ${{ vars.NPM_CACHE_PATH || 'frontend/package-lock.json' }}
 
 permissions:
-  contents: write   # changelog commit + release creation
+  contents: write   # release creation
 
 jobs:
   # ── Go backend ──────────────────────────────────────────────────────────────
@@ -127,7 +127,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # git-cliff needs full history to build the changelog
-          token: ${{ secrets.REPO_ACCESS_TOKEN }}  # for pushing changelog commit back to main
 
       # ── Derive APP_VERSION from the git tag ──────────────────────────────────
       # Strips the leading 'v' (v0.3.0 → 0.3.0) and saves to $GITHUB_ENV so
@@ -163,22 +162,12 @@ jobs:
           cache-from: type=registry,ref=${{ env.REGISTRY }}/wxops-portal-v2:cache
           cache-to: type=registry,ref=${{ env.REGISTRY }}/wxops-portal-v2:cache,mode=max
 
-      # --- Update changelog ---------------------------------
+      # ── Release notes tooling ─────────────────────────────────────────────────
+      # CHANGELOG.md is NOT generated or committed here; it is updated locally and
+      # committed before tagging. Do not add a step that commits: `git-cliff
+      # --current` needs HEAD to stay on the tag.
       - name: Install git-cliff
         run: pip install git-cliff --break-system-packages
-
-      - name: Regenerate CHANGELOG.md
-        run: git-cliff -o CHANGELOG.md
-
-      - name: Commit and push updated files
-        run: |
-          git config user.name  "W'xOps Platform Bot"
-          git config user.email "wxopsbot@wxops.cloud"
-          git add CHANGELOG.md
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(release): update changelog for ${{ github.ref_name }}"
-            git push origin HEAD:main
-          fi
 
       # ── Build CLI release binaries ───────────────────────────────────────────
       - uses: actions/setup-go@v5
